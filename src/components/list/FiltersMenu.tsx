@@ -58,6 +58,7 @@ export function FiltersMenu({ pending = false }: { pending?: boolean }) {
       return
     }
 
+    const before = router.state.location.href
     await navigate({
       to: '/changesets/$id',
       params: { id: openChangesetId },
@@ -78,8 +79,10 @@ export function FiltersMenu({ pending = false }: { pending?: boolean }) {
     const inList = firstPage.features?.some((feature) => feature.id === openChangesetId)
 
     // The user may have moved on while the list loaded.
-    // Replaces the entry just pushed: the changeset was only kept while the list loaded.
-    if (!inList && router.state.location.href === stayedAt) void goToList(nextSearch, true)
+    // Replaces the entry pushed above (the changeset was only kept while the list loaded); the
+    // same list chosen again pushed nothing, so the changeset's own entry must stay.
+    if (!inList && router.state.location.href === stayedAt)
+      void goToList(nextSearch, stayedAt !== before)
   }
 
   const goRecent = () => {

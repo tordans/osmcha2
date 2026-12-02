@@ -12,10 +12,6 @@ import { validateFilters } from '../utils/filters.ts'
 
 const rootRouteApi = getRouteApi('__root__')
 
-type NavigateOptions = {
-  replace?: boolean
-}
-
 export function useFilters() {
   const search = rootRouteApi.useSearch()
   const navigate = rootRouteApi.useNavigate()
@@ -23,7 +19,6 @@ export function useFilters() {
 
   const updateSearch = (
     partial: Partial<OsmchaSearch> | ((prev: OsmchaSearch) => Partial<OsmchaSearch>),
-    options?: NavigateOptions,
   ) => {
     void navigate({
       // The list sits beside every page: paging or sorting it keeps the current page and an open
@@ -42,7 +37,7 @@ export function useFilters() {
 
         return next as OsmchaSearch
       },
-      replace: options?.replace ?? true,
+      replace: true,
     })
   }
 
@@ -84,22 +79,6 @@ export function useFilters() {
     }
   }
 
-  function setAoiId(nextAoiId: string | null) {
-    updateSearch((prev) => ({
-      ...stripFilterSearch(prev),
-      aoi: nextAoiId ?? undefined,
-      page: 1,
-    }))
-  }
-
-  function clearFilters() {
-    updateSearch((prev) => ({
-      ...stripFilterSearch(prev),
-      aoi: undefined,
-      page: undefined,
-    }))
-  }
-
   function setPage(nextPage: number) {
     updateSearch({ page: nextPage <= 1 ? undefined : nextPage })
   }
@@ -109,9 +88,6 @@ export function useFilters() {
     aoiId: search.aoi ?? null,
     page: search.page,
     setFilters,
-    setAoiId,
-    clearFilters,
     setPage,
-    updateSearch,
   }
 }
