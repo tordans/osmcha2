@@ -6,6 +6,8 @@ import { isRecentList, myChangesetsFilters } from '../list/useSelectedList.ts'
 import { isOwnChangeset } from './ownChangeset.ts'
 
 const rootRouteApi = getRouteApi('__root__')
+// Navigating from the root route would resolve '.' to '/' and leave the changeset.
+const changesetRouteApi = getRouteApi('/changesets/$id')
 
 /**
  * One of the user's own changesets, opened by a link without a list ("Recent"): the list becomes
@@ -19,7 +21,7 @@ export function useOwnChangesetList(
 ) {
   const { user } = useAuth()
   const search = rootRouteApi.useSearch()
-  const navigate = rootRouteApi.useNavigate()
+  const navigate = changesetRouteApi.useNavigate()
   const router = useRouter()
   const decidedRef = useRef<number | null>(null)
   const uid = user?.uid
