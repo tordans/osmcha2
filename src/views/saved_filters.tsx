@@ -35,7 +35,13 @@ export function SavedFilters() {
       {token ? (
         <div className="flex flex-col gap-6">
           {aois.length === 0 ? (
-            <Text>No saved filters yet.</Text>
+            <Text>
+              No saved filters yet. Set up a list on the{' '}
+              <RouterLink to="/filters" className="underline">
+                Filters
+              </RouterLink>{' '}
+              page and save it there.
+            </Text>
           ) : (
             <Table striped>
               <TableHead>

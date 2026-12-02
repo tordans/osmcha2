@@ -1087,7 +1087,8 @@ const ElementChangeRow = memo(function ElementChangeRow({
   const [flash, setFlash] = useState(false)
   // A group shows only the shared change; a member can open its own full tag list.
   const [memberTagsOpen, setMemberTagsOpen] = useState(false)
-  const tagsShown = showTags || memberTagsOpen
+  // A link to one of its tags opens the list, so the linked tag can show.
+  const tagsShown = showTags || memberTagsOpen || (currentSelect && selectedRef?.key != null)
   const [flashedReveal, setFlashedReveal] = useState<RefParam | null>(null)
   const [flashKey, setFlashKey] = useState<string | null>(null)
   const [flashNonce, setFlashNonce] = useState(0)
@@ -1273,7 +1274,7 @@ const ElementChangeRow = memo(function ElementChangeRow({
                 event.stopPropagation()
                 setMemberTagsOpen((open) => !open)
               }}
-              className="-ml-1 inline-flex size-6 flex-none cursor-pointer touch-manipulation items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 active:bg-zinc-950/5"
+              className="-ml-1 inline-flex size-6 flex-none cursor-pointer touch-manipulation items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 active:bg-zinc-950/5 pointer-coarse:-my-2.5 pointer-coarse:-ml-2.5 pointer-coarse:size-11"
             >
               <motion.span
                 className="inline-flex origin-center"
