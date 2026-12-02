@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from '../components/ui/icons.ts'
 import { Link } from '../components/ui/link.tsx'
 import { Text } from '../components/ui/text.tsx'
 import { appVersionLabel, donateUrl, githubContributingUrl } from '../config/constants.ts'
+import { RouterLink } from '../routing/RouterLink.tsx'
 
 const footerLinkClassName =
   'inline-flex min-h-11 items-center text-base/6 text-zinc-500 underline decoration-zinc-950/20 sm:text-sm/6 hover-fine:decoration-zinc-950/50 active:opacity-60'
@@ -21,9 +22,10 @@ export function Home() {
       </div>
       <footer className="flex flex-wrap items-center justify-center gap-x-3">
         <Text>{appVersionLabel}</Text>
-        <Link href="/about" className={footerLinkClassName}>
+        {/* Keeps the list's filters, like the help hotkey. */}
+        <RouterLink to="/about" search={(prev) => prev} className={footerLinkClassName}>
           Guide
-        </Link>
+        </RouterLink>
         <Link
           href={githubContributingUrl}
           target="_blank"

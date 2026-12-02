@@ -26,6 +26,10 @@ export function useFilters() {
     options?: NavigateOptions,
   ) => {
     void navigate({
+      // The list sits beside every page: paging or sorting it keeps the current page and an open
+      // changeset. Without this, the path resolves against the root route, which is '/'.
+      to: '.',
+      unsafeRelative: 'path',
       search: (prev) => {
         const candidate = typeof partial === 'function' ? partial(prev) : { ...prev, ...partial }
         const next: Record<string, unknown> = {}

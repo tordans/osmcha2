@@ -47,8 +47,9 @@ export function FiltersMenu({ pending = false }: { pending?: boolean }) {
       ? [{ id: aoiId, properties: { name: selectedName || undefined } }, ...aois]
       : aois
 
-  const goToList = (nextSearch: OsmchaSearch) =>
-    navigate({ to: '/', search: nextSearch, replace: true })
+  // A new history entry, so Back returns to the changeset under the previous list.
+  const goToList = (nextSearch: OsmchaSearch, replace = false) =>
+    navigate({ to: '/', search: nextSearch, replace })
 
   // The open changeset stays open when the first page of the new list contains it.
   const switchList = async (nextSearch: OsmchaSearch) => {
@@ -61,7 +62,6 @@ export function FiltersMenu({ pending = false }: { pending?: boolean }) {
       to: '/changesets/$id',
       params: { id: openChangesetId },
       search: nextSearch,
-      replace: true,
     })
     const stayedAt = router.state.location.href
     const firstPage = await queryClient
@@ -78,7 +78,8 @@ export function FiltersMenu({ pending = false }: { pending?: boolean }) {
     const inList = firstPage.features?.some((feature) => feature.id === openChangesetId)
 
     // The user may have moved on while the list loaded.
-    if (!inList && router.state.location.href === stayedAt) void goToList(nextSearch)
+    // Replaces the entry just pushed: the changeset was only kept while the list loaded.
+    if (!inList && router.state.location.href === stayedAt) void goToList(nextSearch, true)
   }
 
   const goRecent = () => {
@@ -109,7 +110,6 @@ export function FiltersMenu({ pending = false }: { pending?: boolean }) {
     void navigate({
       to: '/filters',
       search: stripFilterSearch({ ...search, aoi: undefined, page: undefined }),
-      replace: true,
     })
   }
 

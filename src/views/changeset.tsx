@@ -15,10 +15,10 @@ import {
 import { tagGroupsOf } from '../components/changeset/tagGroups.ts'
 import { SignIn } from '../components/sign_in.tsx'
 import { FILTER_BY_USER } from '../config/bindings.ts'
-import { useFilters } from '../hooks/useFilters.ts'
 import type { NoteTarget } from '../notes/discussionNotes.ts'
 import { useChangesetMap, useChangesetMapFromOverpass } from '../query/hooks/useChangesetMap.ts'
 import { changesetQueryOptions } from '../query/options/changeset.ts'
+import { listSearchFromFilters } from '../routing/filterSearch.ts'
 import { parseLayersParam } from '../routing/layersParam.ts'
 import { parseRefParam, type RefParam } from '../routing/refParam.ts'
 import { useAuthToken } from '../stores/auth-store.ts'
@@ -42,7 +42,6 @@ function Changeset() {
 }
 
 function ChangesetSession({ changesetId }: { changesetId: number }) {
-  const { setFilters } = useFilters()
   const search = changesetRouteApi.useSearch()
   const navigate = changesetRouteApi.useNavigate()
   const { data: changeset } = useSuspenseQuery(changesetQueryOptions(changesetId))
@@ -132,13 +131,10 @@ function ChangesetSession({ changesetId }: { changesetId: number }) {
   function filterChangesetsByUser() {
     if (changeset.properties) {
       const userName = changeset.properties.user
-      setFilters({
-        users: [
-          {
-            label: userName,
-            value: userName,
-          },
-        ],
+      // To the list, like the header's button; a new entry, so Back returns to this changeset.
+      void navigate({
+        to: '/',
+        search: listSearchFromFilters({ users: [{ label: userName, value: userName }] }),
       })
     }
   }

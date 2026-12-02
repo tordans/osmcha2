@@ -54,9 +54,13 @@ export default defineConfig({
     {
       files: ['src/**'],
       excludeFiles: ['**/*.test.ts', '**/*.test.tsx', '**/*.test.jsx'],
-      jsPlugins: [{ name: 'compat', specifier: 'eslint-plugin-compat' }],
+      jsPlugins: [
+        { name: 'compat', specifier: 'eslint-plugin-compat' },
+        { name: 'osmcha-router', specifier: './scripts/lint/router-navigation.mjs' },
+      ],
       rules: {
         'compat/compat': 'error',
+        'osmcha-router/root-navigate-to': 'error',
       },
     },
     {
