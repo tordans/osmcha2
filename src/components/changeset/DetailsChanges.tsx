@@ -1085,6 +1085,9 @@ const ElementChangeRow = memo(function ElementChangeRow({
   const editingNote =
     openEditorNoteId != null ? drafts.find((note) => note.id === openEditorNoteId) : undefined
   const [flash, setFlash] = useState(false)
+  // A group shows only the shared change; a member can open its own full tag list.
+  const [memberTagsOpen, setMemberTagsOpen] = useState(false)
+  const tagsShown = showTags || memberTagsOpen
   const [flashedReveal, setFlashedReveal] = useState<RefParam | null>(null)
   const [flashKey, setFlashKey] = useState<string | null>(null)
   const [flashNonce, setFlashNonce] = useState(0)
@@ -1244,7 +1247,7 @@ const ElementChangeRow = memo(function ElementChangeRow({
       style={offscreenRowStyle(
         estimatedChangeRowPx({
           compact: false,
-          tagRows: showTags ? change.tags.length : 0,
+          tagRows: tagsShown ? change.tags.length : 0,
           extraLines:
             (change.splitFrom != null ? 1 : 0) +
             (change.splitInto ? 1 : 0) +
@@ -1260,6 +1263,28 @@ const ElementChangeRow = memo(function ElementChangeRow({
     >
       <div className="flex w-full items-center justify-between gap-1">
         <h3 className={clsx(typeScale.body, 'flex min-w-0 items-center gap-1 font-normal')}>
+          {grouped && !showTags ? (
+            <button
+              type="button"
+              aria-expanded={memberTagsOpen}
+              aria-label={`${memberTagsOpen ? 'Hide' : 'Show'} all tags of ${change.type}/${change.id}`}
+              title={memberTagsOpen ? 'Hide all tags' : 'Show all tags'}
+              onClick={(event) => {
+                event.stopPropagation()
+                setMemberTagsOpen((open) => !open)
+              }}
+              className="-ml-1 inline-flex size-6 flex-none cursor-pointer touch-manipulation items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 active:bg-zinc-950/5"
+            >
+              <motion.span
+                className="inline-flex origin-center"
+                initial={false}
+                animate={{ rotate: memberTagsOpen ? 90 : 0 }}
+                transition={disclosureTransition}
+              >
+                <ChevronRightIcon className="size-4" />
+              </motion.span>
+            </button>
+          ) : null}
           <ActionTypeLabel actionType={actionLabelKey(change)} />
           <span className="truncate" title={presetLine}>
             {presetLine ??
@@ -1390,7 +1415,7 @@ const ElementChangeRow = memo(function ElementChangeRow({
       {change.memberChanges ? (
         <MemberChangeLines changes={change.memberChanges} onSelectWay={selectWay} />
       ) : null}
-      {showTags ? (
+      {tagsShown ? (
         <div className="w-full border-t font-mono">
           {relatedWay != null &&
           change.tags.length > 0 &&
